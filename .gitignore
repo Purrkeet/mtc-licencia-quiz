@@ -1,0 +1,43 @@
+# Python
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Database
+questions.db
+db_dump.json
+pdf_sample.txt
+
+# Images (Depende si quieres commitear las imagenes o no, usualmente son autogeneradas)
+# images/
+
+# Frontend (Node / Bun)
+frontend/node_modules/
+frontend/dist/
+frontend/.astro/
+frontend/.env
+*.log
+
+# IDE
+.vscode/
+.idea/
+.DS_Store

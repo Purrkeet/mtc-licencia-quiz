@@ -1,0 +1,566 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Simulador de Examen de Manejo">
+  <main class="app-container">
+    
+    <!-- Start Screen -->
+    <div id="start-screen" class="view active-view">
+      <header class="hero">
+        <h1 class="gradient-text">Examen MTC Clase A - I</h1>
+        <p>Demuestra tus conocimientos en este simulador oficial de 40 preguntas.</p>
+      </header>
+      
+      <div class="card glass">
+        <h2>Instrucciones</h2>
+        <ul class="instructions-list">
+          <li>⏳ Tienes <strong>40 minutos</strong> para responder.</li>
+          <li>❓ Son <strong>40 preguntas</strong> elegidas al azar.</li>
+          <li>✅ Necesitas <strong>35 aciertos</strong> para aprobar.</li>
+          <li>❌ No puedes retroceder una vez contestada.</li>
+        </ul>
+        <button id="btn-start" class="btn primary-btn pulse-glow">
+          Iniciar Prueba
+        </button>
+      </div>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" class="view">
+      <header class="quiz-header glass">
+        <div class="timer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          <span id="time-display">40:00</span>
+        </div>
+        <div class="progress">
+          <span id="question-counter">Pregunta 1 de 40</span>
+          <div class="progress-bar-bg">
+            <div id="progress-bar" class="progress-bar-fill"></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="question-container card glass">
+        <h3 id="question-text" class="question-title">Cargando pregunta...</h3>
+        <div id="question-image-container" class="image-wrapper hidden">
+          <img id="question-image" src="" alt="Imagen de pregunta" />
+        </div>
+        
+        <div id="options-container" class="options-list">
+          <!-- Options injected via JS -->
+        </div>
+
+        <div id="feedback-container" class="feedback-alert hidden">
+          <p id="feedback-text"></p>
+        </div>
+
+        <div class="actions-split">
+          <button id="btn-prev" class="btn secondary-btn" style="display: none;">Anterior</button>
+          <button id="btn-next" class="btn primary-btn disabled" disabled>Siguiente</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="view">
+      <div class="card glass text-center">
+        <h2 id="result-title" class="result-title">Resultados</h2>
+        <div class="score-circle">
+          <span id="score-text" class="score-text">0/40</span>
+        </div>
+        <p id="result-message" class="result-message"></p>
+        
+        <button id="btn-restart" class="btn secondary-btn">Volver a Intentar</button>
+      </div>
+    </div>
+    
+  </main>
+</Layout>
+
+<style>
+  :root {
+    --primary: #4F46E5;
+    --primary-hover: #4338CA;
+    --success: #10B981;
+    --success-bg: #D1FAE5;
+    --danger: #EF4444;
+    --danger-bg: #FEE2E2;
+    --bg-color: #0F172A;
+    --card-bg: rgba(30, 41, 59, 0.7);
+    --text-main: #F8FAFC;
+    --text-muted: #94A3B8;
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Inter', system-ui, sans-serif;
+    background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 100%);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+
+  .app-container {
+    width: 100%;
+    max-width: 600px;
+    padding: 1.5rem;
+    box-sizing: border-box;
+  }
+
+  .view {
+    display: none;
+    animation: fadeIn 0.4s ease forwards;
+  }
+  .view.active-view {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Glassmorphism */
+  .glass {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+    padding: 2rem;
+  }
+
+  /* Typography */
+  .gradient-text {
+    background: linear-gradient(to right, #60A5FA, #A78BFA);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 0.5rem;
+    font-size: 2.5rem;
+  }
+
+  .hero p {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    margin-top: 0;
+  }
+
+  h2 { margin-top: 0; font-size: 1.5rem; }
+
+  /* Buttons */
+  .btn {
+    width: 100%;
+    padding: 1rem;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  
+  .primary-btn {
+    background: var(--primary);
+    color: white;
+  }
+  .primary-btn:hover { background: var(--primary-hover); transform: translateY(-2px); }
+  .primary-btn:active { transform: translateY(0); }
+  .primary-btn:disabled { background: #475569; cursor: not-allowed; opacity: 0.7; transform: none; }
+  
+  .secondary-btn {
+    background: transparent;
+    border: 2px solid var(--primary);
+    color: white;
+  }
+  .secondary-btn:hover { background: rgba(79, 70, 229, 0.1); }
+
+  .pulse-glow {
+    box-shadow: 0 0 15px rgba(79, 70, 229, 0.5);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.4); }
+    70% { box-shadow: 0 0 0 15px rgba(79, 70, 229, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+  }
+
+  /* Quiz UI */
+  .quiz-header {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem;
+  }
+  .timer {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #FBBF24;
+  }
+  
+  .progress-bar-bg {
+    width: 100%;
+    height: 8px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 4px;
+    margin-top: 0.5rem;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #60A5FA, #A78BFA);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .question-title {
+    font-size: 1.3rem;
+    line-height: 1.5;
+    margin-top: 0;
+  }
+
+  .image-wrapper {
+    margin: 1rem 0;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    padding: 0.5rem;
+  }
+  .image-wrapper img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 1.5rem 0;
+  }
+
+  .option-btn {
+    text-align: left;
+    padding: 1rem;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    color: var(--text-main);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .option-btn:hover:not(:disabled) {
+    background: rgba(255,255,255,0.1);
+    border-color: rgba(255,255,255,0.3);
+  }
+  .option-btn.selected {
+    border-color: var(--primary);
+    background: rgba(79, 70, 229, 0.2);
+  }
+  .option-btn.correct {
+    border-color: var(--success);
+    background: rgba(16, 185, 129, 0.2);
+    color: #A7F3D0;
+  }
+  .option-btn.wrong {
+    border-color: var(--danger);
+    background: rgba(239, 68, 68, 0.2);
+    color: #FECACA;
+  }
+  .option-btn:disabled {
+    cursor: default;
+  }
+
+  .feedback-alert {
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    animation: fadeIn 0.3s ease;
+  }
+  .feedback-alert.success {
+    background: var(--success-bg);
+    color: #065F46;
+    border-left: 4px solid var(--success);
+  }
+  .actions-split {
+    display: flex;
+    gap: 1rem;
+  }
+  .actions-split .btn {
+    flex: 1;
+  }
+
+  .hidden { display: none !important; }
+
+  /* Results */
+  .score-circle {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    border: 8px solid var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 2rem auto;
+    font-size: 2.5rem;
+    font-weight: bold;
+  }
+  .score-pass { border-color: var(--success); color: var(--success); }
+  .score-fail { border-color: var(--danger); color: var(--danger); }
+</style>
+
+<script>
+  // App State
+  let questions = [];
+  let userAnswers = []; // to store { selectedLetter, isCorrect }
+  let currentQuestionIndex = 0;
+  let score = 0;
+  let timeLeft = 40 * 60; // 40 minutes in seconds
+  let timerInterval = null;
+  let hasAnsweredCurrent = false;
+
+  // DOM Elements
+  const viewStart = document.getElementById('start-screen');
+  const viewQuiz = document.getElementById('quiz-screen');
+  const viewResult = document.getElementById('result-screen');
+  
+  const btnStart = document.getElementById('btn-start');
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  const btnRestart = document.getElementById('btn-restart');
+  
+  const timeDisplay = document.getElementById('time-display');
+  const questionCounter = document.getElementById('question-counter');
+  const progressBar = document.getElementById('progress-bar');
+  
+  const questionText = document.getElementById('question-text');
+  const questionImageContainer = document.getElementById('question-image-container');
+  const questionImage = document.getElementById('question-image');
+  const optionsContainer = document.getElementById('options-container');
+  
+  const feedbackContainer = document.getElementById('feedback-container');
+  const feedbackText = document.getElementById('feedback-text');
+  const scoreText = document.getElementById('score-text');
+  const resultMessage = document.getElementById('result-message');
+  const resultTitle = document.getElementById('result-title');
+
+  // Init
+  btnStart.addEventListener('click', startQuiz);
+  btnNext.addEventListener('click', loadNextQuestion);
+  btnPrev.addEventListener('click', loadPrevQuestion);
+  btnRestart.addEventListener('click', () => location.reload());
+
+  async function startQuiz() {
+    btnStart.textContent = "Cargando...";
+    btnStart.disabled = true;
+    
+    try {
+      const res = await fetch('http://localhost:8000/api/questions');
+      const data = await res.json();
+      questions = data.questions || [];
+      userAnswers = new Array(questions.length).fill(null);
+      
+      if (questions.length < 40) {
+        console.warn("API returned less than 40 questions!");
+      }
+
+      switchView(viewQuiz);
+      currentQuestionIndex = 0;
+      score = 0;
+      startTimer();
+      renderQuestion();
+      
+    } catch (e) {
+      alert("Error conectando al servidor: " + e.message);
+      btnStart.textContent = "Iniciar Prueba";
+      btnStart.disabled = false;
+    }
+  }
+
+  function startTimer() {
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      updateTimerDisplay();
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        endQuiz(true); // time up
+      }
+    }, 1000);
+  }
+
+  function updateTimerDisplay() {
+    const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+    const s = (timeLeft % 60).toString().padStart(2, '0');
+    timeDisplay.textContent = `${m}:${s}`;
+    if (timeLeft < 300) { // last 5 minutes
+      timeDisplay.style.color = 'var(--danger)';
+    }
+  }
+
+  function renderQuestion() {
+    if (currentQuestionIndex >= questions.length) {
+      endQuiz();
+      return;
+    }
+
+    const q = questions[currentQuestionIndex];
+    hasAnsweredCurrent = false;
+    
+    // Manage Prev Button
+    if (currentQuestionIndex > 0) {
+      btnPrev.style.display = 'block';
+    } else {
+      btnPrev.style.display = 'none';
+    }
+
+    btnNext.disabled = true;
+    btnNext.classList.add('disabled');
+    feedbackContainer.classList.add('hidden');
+    
+    // Update progress
+    questionCounter.textContent = `Pregunta ${currentQuestionIndex + 1} de ${questions.length}`;
+    progressBar.style.width = `${((currentQuestionIndex) / questions.length) * 100}%`;
+
+    // Render Text & Image
+    questionText.textContent = q.pregunta;
+    if (q.imagen_path) {
+      const basename = q.imagen_path.split('\\').pop().split('/').pop();
+      questionImage.src = `http://localhost:8000/api/images/${basename}`;
+      questionImageContainer.classList.remove('hidden');
+    } else {
+      questionImageContainer.classList.add('hidden');
+    }
+
+    // Render Options
+    optionsContainer.innerHTML = '';
+    ['a', 'b', 'c', 'd'].forEach(letter => {
+      const optText = q[`alt_${letter}`];
+      if (optText) {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = optText;
+        btn.onclick = () => selectOption(letter, btn, optionsContainer.children);
+        optionsContainer.appendChild(btn);
+      }
+    });
+
+    // Check if previously answered
+    const prevAnswer = userAnswers[currentQuestionIndex];
+    if (prevAnswer) {
+      hasAnsweredCurrent = true;
+      btnNext.disabled = false;
+      btnNext.classList.remove('disabled');
+      
+      const correct = q.respuesta.toLowerCase();
+      const allBtns = optionsContainer.children;
+      for (const b of allBtns) {
+        b.disabled = true;
+        const bLetter = b.textContent.charAt(0).toLowerCase();
+        
+        if (bLetter === correct) {
+          b.classList.add('correct');
+        } else if (bLetter === prevAnswer.selectedLetter && !prevAnswer.isCorrect) {
+          b.classList.add('wrong');
+        }
+      }
+
+      if (prevAnswer.isCorrect) {
+        showFeedback(true, "¡Correcto!");
+      } else {
+        const correctText = q[`alt_${correct}`];
+        showFeedback(false, `Incorrecto. La respuesta era: ${correctText}`);
+      }
+    }
+  }
+
+  function selectOption(selectedLetter, btnEl, allBtns) {
+    if (hasAnsweredCurrent) return;
+    hasAnsweredCurrent = true;
+
+    const q = questions[currentQuestionIndex];
+    const correct = q.respuesta.toLowerCase();
+    const isSuccess = selectedLetter === correct;
+
+    // Save answer
+    userAnswers[currentQuestionIndex] = { selectedLetter, isCorrect: isSuccess };
+
+    // Disabling and styling elements
+    for (const b of allBtns) {
+      b.disabled = true;
+      const bLetter = b.textContent.charAt(0).toLowerCase();
+      if (bLetter === correct) {
+        b.classList.add('correct');
+      } else if (b === btnEl && !isSuccess) {
+        b.classList.add('wrong');
+      }
+    }
+
+    if (isSuccess) {
+      score++;
+      showFeedback(true, "¡Correcto!");
+    } else {
+      const correctText = q[`alt_${correct}`];
+      showFeedback(false, `Incorrecto. La respuesta era: ${correctText}`);
+    }
+
+    btnNext.disabled = false;
+    btnNext.classList.remove('disabled');
+  }
+
+  function showFeedback(isSuccess, msg) {
+    feedbackText.textContent = msg;
+    feedbackContainer.className = `feedback-alert ${isSuccess ? 'success' : 'error'}`;
+  }
+
+  function loadNextQuestion() {
+    currentQuestionIndex++;
+    if (currentQuestionIndex >= questions.length || currentQuestionIndex >= 40) {
+      endQuiz();
+    } else {
+      renderQuestion();
+    }
+  }
+
+  function loadPrevQuestion() {
+    if (currentQuestionIndex > 0) {
+      currentQuestionIndex--;
+      renderQuestion();
+    }
+  }
+
+  function endQuiz(timeUp = false) {
+    clearInterval(timerInterval);
+    switchView(viewResult);
+    
+    scoreText.textContent = `${score}/40`;
+    const scoreCircle = document.querySelector('.score-circle');
+    
+    if (score >= 35) {
+      resultTitle.textContent = "¡Aprobado!";
+      scoreCircle.classList.add('score-pass');
+      resultMessage.textContent = "Excelente, demostraste tener el conocimiento requerido para obtener tu licencia.";
+    } else {
+      resultTitle.textContent = "Desaprobado";
+      scoreCircle.classList.add('score-fail');
+      resultMessage.textContent = timeUp 
+        ? "El tiempo se agotó. ¡Sigue practicando!"
+        : "No alcanzaste los 35 aciertos necesarios. ¡Sigue practicando!";
+    }
+  }
+
+  function switchView(view) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active-view'));
+    view.classList.add('active-view');
+  }
+</script>
