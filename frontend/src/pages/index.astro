@@ -1,5 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import QuizHeader from '../components/QuizHeader.astro';
+import QuizFooter from '../components/QuizFooter.astro';
+import QuestionCard from '../components/QuestionCard.astro';
 ---
 
 <Layout title="Simulador de Examen de Manejo">
@@ -7,9 +10,10 @@ import Layout from '../layouts/Layout.astro';
     
     <!-- Start Screen -->
     <div id="start-screen" class="view active-view">
-      <header class="hero">
+      <header class="hero" style="text-align: center;">
+        <img src="http://localhost:8000/api/images/logo_mtc.jpeg" alt="MTC" class="mtc-logo" />
         <h1 class="gradient-text">Examen MTC Clase A - I</h1>
-        <p>Demuestra tus conocimientos en este simulador oficial de 40 preguntas.</p>
+        <p>Avanza y retrocede libremente en este simulador oficial de 40 preguntas.</p>
       </header>
       
       <div class="card glass">
@@ -18,7 +22,7 @@ import Layout from '../layouts/Layout.astro';
           <li>⏳ Tienes <strong>40 minutos</strong> para responder.</li>
           <li>❓ Son <strong>40 preguntas</strong> elegidas al azar.</li>
           <li>✅ Necesitas <strong>35 aciertos</strong> para aprobar.</li>
-          <li>❌ No puedes retroceder una vez contestada.</li>
+          <li>🔄 Puedes avanzar y retroceder sin restricciones.</li>
         </ul>
         <button id="btn-start" class="btn primary-btn pulse-glow">
           Iniciar Prueba
@@ -28,39 +32,12 @@ import Layout from '../layouts/Layout.astro';
 
     <!-- Quiz Screen -->
     <div id="quiz-screen" class="view">
-      <header class="quiz-header glass">
-        <div class="timer">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-          <span id="time-display">40:00</span>
-        </div>
-        <div class="progress">
-          <span id="question-counter">Pregunta 1 de 40</span>
-          <div class="progress-bar-bg">
-            <div id="progress-bar" class="progress-bar-fill"></div>
-          </div>
-        </div>
-      </header>
-
-      <div class="question-container card glass">
-        <h3 id="question-text" class="question-title">Cargando pregunta...</h3>
-        <div id="question-image-container" class="image-wrapper hidden">
-          <img id="question-image" src="" alt="Imagen de pregunta" />
-        </div>
-        
-        <div id="options-container" class="options-list">
-          <!-- Options injected via JS -->
-        </div>
-
-        <div id="feedback-container" class="feedback-alert hidden">
-          <p id="feedback-text"></p>
-        </div>
-
-        <div class="actions-split">
-          <button id="btn-prev" class="btn secondary-btn" style="display: none;">Anterior</button>
-          <button id="btn-next" class="btn primary-btn disabled" disabled>Siguiente</button>
-        </div>
-      </div>
+      <QuizHeader />
+      <QuestionCard />
     </div>
+
+    <!-- Footer lives OUTSIDE quiz-screen so it's never hidden by .view toggling -->
+    <QuizFooter />
 
     <!-- Result Screen -->
     <div id="result-screen" class="view">
@@ -78,7 +55,7 @@ import Layout from '../layouts/Layout.astro';
   </main>
 </Layout>
 
-<style>
+<style is:global>
   :root {
     --primary: #4F46E5;
     --primary-hover: #4338CA;
@@ -105,34 +82,36 @@ import Layout from '../layouts/Layout.astro';
   .app-container {
     width: 100%;
     max-width: 600px;
-    padding: 1.5rem;
+    padding: 0.5rem;
+    padding-bottom: 5.5rem; /* space for fixed footer */
     box-sizing: border-box;
   }
 
+  /* View toggle */
   .view {
     display: none;
-    animation: fadeIn 0.4s ease forwards;
+    animation: fadeIn 0.3s ease forwards;
   }
   .view.active-view {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 0.5rem;
   }
 
   @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
+    from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: translateY(0); }
   }
 
-  /* Glassmorphism */
+  /* Glass card base */
   .glass {
     background: var(--card-bg);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 16px;
+    border-radius: 12px;
     box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
-    padding: 2rem;
+    padding: 1rem;
   }
 
   /* Typography */
@@ -143,16 +122,20 @@ import Layout from '../layouts/Layout.astro';
     margin-bottom: 0.5rem;
     font-size: 2.5rem;
   }
-
   .hero p {
     color: var(--text-muted);
     font-size: 1.1rem;
     margin-top: 0;
   }
-
+  .mtc-logo {
+    width: 80px;
+    height: auto;
+    margin-bottom: 0.5rem;
+    border-radius: 8px;
+  }
   h2 { margin-top: 0; font-size: 1.5rem; }
 
-  /* Buttons */
+  /* Generic buttons */
   .btn {
     width: 100%;
     padding: 1rem;
@@ -163,7 +146,6 @@ import Layout from '../layouts/Layout.astro';
     cursor: pointer;
     transition: all 0.2s ease;
   }
-  
   .primary-btn {
     background: var(--primary);
     color: white;
@@ -171,7 +153,6 @@ import Layout from '../layouts/Layout.astro';
   .primary-btn:hover { background: var(--primary-hover); transform: translateY(-2px); }
   .primary-btn:active { transform: translateY(0); }
   .primary-btn:disabled { background: #475569; cursor: not-allowed; opacity: 0.7; transform: none; }
-  
   .secondary-btn {
     background: transparent;
     border: 2px solid var(--primary);
@@ -183,126 +164,16 @@ import Layout from '../layouts/Layout.astro';
     box-shadow: 0 0 15px rgba(79, 70, 229, 0.5);
     animation: pulse 2s infinite;
   }
-
   @keyframes pulse {
     0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.4); }
     70% { box-shadow: 0 0 0 15px rgba(79, 70, 229, 0); }
     100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
   }
 
-  /* Quiz UI */
-  .quiz-header {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    padding: 1.5rem;
-  }
-  .timer {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 1.25rem;
-    font-weight: bold;
-    color: #FBBF24;
-  }
-  
-  .progress-bar-bg {
-    width: 100%;
-    height: 8px;
-    background: rgba(255,255,255,0.1);
-    border-radius: 4px;
-    margin-top: 0.5rem;
-    overflow: hidden;
-  }
-  .progress-bar-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #60A5FA, #A78BFA);
-    width: 0%;
-    transition: width 0.3s ease;
-  }
-
-  .question-title {
-    font-size: 1.3rem;
-    line-height: 1.5;
-    margin-top: 0;
-  }
-
-  .image-wrapper {
-    margin: 1rem 0;
-    border-radius: 8px;
-    overflow: hidden;
-    background: #fff;
-    padding: 0.5rem;
-  }
-  .image-wrapper img {
-    max-width: 100%;
-    height: auto;
-    display: block;
-    margin: 0 auto;
-  }
-
-  .options-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    margin: 1.5rem 0;
-  }
-
-  .option-btn {
-    text-align: left;
-    padding: 1rem;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 12px;
-    color: var(--text-main);
-    font-size: 1rem;
-    cursor: pointer;
-    transition: all 0.2s ease;
-  }
-  .option-btn:hover:not(:disabled) {
-    background: rgba(255,255,255,0.1);
-    border-color: rgba(255,255,255,0.3);
-  }
-  .option-btn.selected {
-    border-color: var(--primary);
-    background: rgba(79, 70, 229, 0.2);
-  }
-  .option-btn.correct {
-    border-color: var(--success);
-    background: rgba(16, 185, 129, 0.2);
-    color: #A7F3D0;
-  }
-  .option-btn.wrong {
-    border-color: var(--danger);
-    background: rgba(239, 68, 68, 0.2);
-    color: #FECACA;
-  }
-  .option-btn:disabled {
-    cursor: default;
-  }
-
-  .feedback-alert {
-    padding: 1rem;
-    border-radius: 8px;
-    margin-bottom: 1.5rem;
-    animation: fadeIn 0.3s ease;
-  }
-  .feedback-alert.success {
-    background: var(--success-bg);
-    color: #065F46;
-    border-left: 4px solid var(--success);
-  }
-  .actions-split {
-    display: flex;
-    gap: 1rem;
-  }
-  .actions-split .btn {
-    flex: 1;
-  }
-
   .hidden { display: none !important; }
 
   /* Results */
+  .text-center { text-align: center; }
   .score-circle {
     width: 150px;
     height: 150px;
@@ -320,46 +191,54 @@ import Layout from '../layouts/Layout.astro';
 </style>
 
 <script>
-  // App State
-  let questions = [];
-  let userAnswers = []; // to store { selectedLetter, isCorrect }
+  // ── State ──
+  let audioCtx: AudioContext | null = null;
+  let questions: any[] = [];
+  let userAnswers: any[] = [];
   let currentQuestionIndex = 0;
   let score = 0;
-  let timeLeft = 40 * 60; // 40 minutes in seconds
-  let timerInterval = null;
+  let timeLeft = 40 * 60;
+  let timerInterval: number | null = null;
   let hasAnsweredCurrent = false;
 
-  // DOM Elements
-  const viewStart = document.getElementById('start-screen');
-  const viewQuiz = document.getElementById('quiz-screen');
-  const viewResult = document.getElementById('result-screen');
-  
-  const btnStart = document.getElementById('btn-start');
-  const btnPrev = document.getElementById('btn-prev');
-  const btnNext = document.getElementById('btn-next');
-  const btnRestart = document.getElementById('btn-restart');
-  
-  const timeDisplay = document.getElementById('time-display');
-  const questionCounter = document.getElementById('question-counter');
-  const progressBar = document.getElementById('progress-bar');
-  
-  const questionText = document.getElementById('question-text');
-  const questionImageContainer = document.getElementById('question-image-container');
-  const questionImage = document.getElementById('question-image');
-  const optionsContainer = document.getElementById('options-container');
-  
-  const feedbackContainer = document.getElementById('feedback-container');
-  const feedbackText = document.getElementById('feedback-text');
-  const scoreText = document.getElementById('score-text');
-  const resultMessage = document.getElementById('result-message');
-  const resultTitle = document.getElementById('result-title');
+  // ── DOM refs ──
+  const $ = (id: string) => document.getElementById(id)!;
 
-  // Init
+  const viewStart    = $('start-screen');
+  const viewQuiz     = $('quiz-screen');
+  const viewResult   = $('result-screen');
+  const quizFooter   = $('quiz-footer');
+
+  const btnStart     = $('btn-start')  as HTMLButtonElement;
+  const btnPrev      = $('btn-prev')   as HTMLButtonElement;
+  const btnNext      = $('btn-next')   as HTMLButtonElement;
+  const iconNext     = $('icon-next');
+  const iconFinish   = $('icon-finish');
+  const btnRestart   = $('btn-restart') as HTMLButtonElement;
+
+  const timeDisplay       = $('time-display');
+  const questionCounter   = $('question-counter');
+  const questionMateria   = $('question-materia');
+  const progressBar       = $('progress-bar');
+
+  const questionText           = $('question-text');
+  const questionImageContainer = $('question-image-container');
+  const questionImage          = $('question-image') as HTMLImageElement;
+  const optionsContainer       = $('options-container');
+
+  const feedbackContainer = $('feedback-container');
+  const feedbackText      = $('feedback-text');
+  const scoreText         = $('score-text');
+  const resultMessage     = $('result-message');
+  const resultTitle       = $('result-title');
+
+  // ── Events ──
   btnStart.addEventListener('click', startQuiz);
   btnNext.addEventListener('click', loadNextQuestion);
   btnPrev.addEventListener('click', loadPrevQuestion);
   btnRestart.addEventListener('click', () => location.reload());
 
+  // ── Quiz Logic ──
   async function startQuiz() {
     btnStart.textContent = "Cargando...";
     btnStart.disabled = true;
@@ -370,17 +249,21 @@ import Layout from '../layouts/Layout.astro';
       questions = data.questions || [];
       userAnswers = new Array(questions.length).fill(null);
       
-      if (questions.length < 40) {
-        console.warn("API returned less than 40 questions!");
+      // Init Audio Context (needs user gesture)
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || (window as any).webkitAudioContext;
+        audioCtx = new Ctx();
       }
 
+      $('quiz-progress-top').classList.remove('hidden');
+      quizFooter.classList.remove('hidden');
       switchView(viewQuiz);
       currentQuestionIndex = 0;
       score = 0;
       startTimer();
       renderQuestion();
       
-    } catch (e) {
+    } catch (e: any) {
       alert("Error conectando al servidor: " + e.message);
       btnStart.textContent = "Iniciar Prueba";
       btnStart.disabled = false;
@@ -389,12 +272,12 @@ import Layout from '../layouts/Layout.astro';
 
   function startTimer() {
     updateTimerDisplay();
-    timerInterval = setInterval(() => {
+    timerInterval = window.setInterval(() => {
       timeLeft--;
       updateTimerDisplay();
       if (timeLeft <= 0) {
-        clearInterval(timerInterval);
-        endQuiz(true); // time up
+        clearInterval(timerInterval!);
+        endQuiz(true);
       }
     }, 1000);
   }
@@ -403,46 +286,47 @@ import Layout from '../layouts/Layout.astro';
     const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
     const s = (timeLeft % 60).toString().padStart(2, '0');
     timeDisplay.textContent = `${m}:${s}`;
-    if (timeLeft < 300) { // last 5 minutes
-      timeDisplay.style.color = 'var(--danger)';
-    }
+    if (timeLeft < 300) timeDisplay.style.color = 'var(--danger)';
   }
 
   function renderQuestion() {
-    if (currentQuestionIndex >= questions.length) {
-      endQuiz();
-      return;
-    }
+    if (currentQuestionIndex >= questions.length) { endQuiz(); return; }
 
     const q = questions[currentQuestionIndex];
     hasAnsweredCurrent = false;
     
-    // Manage Prev Button
-    if (currentQuestionIndex > 0) {
-      btnPrev.style.display = 'block';
+    // Prev visibility
+    btnPrev.style.visibility = currentQuestionIndex > 0 ? 'visible' : 'hidden';
+
+    // Next / Finish toggle
+    if (currentQuestionIndex === questions.length - 1) {
+      iconNext.classList.add('hidden');
+      iconFinish.classList.remove('hidden');
+      btnNext.classList.add('finish-mode');
     } else {
-      btnPrev.style.display = 'none';
+      iconNext.classList.remove('hidden');
+      iconFinish.classList.add('hidden');
+      btnNext.classList.remove('finish-mode');
     }
 
-    btnNext.disabled = true;
-    btnNext.classList.add('disabled');
     feedbackContainer.classList.add('hidden');
     
-    // Update progress
-    questionCounter.textContent = `Pregunta ${currentQuestionIndex + 1} de ${questions.length}`;
+    // Progress
+    questionCounter.textContent = `${currentQuestionIndex + 1}/40`;
     progressBar.style.width = `${((currentQuestionIndex) / questions.length) * 100}%`;
+    questionMateria.textContent = q.materia || "—";
 
-    // Render Text & Image
+    // Question content
     questionText.textContent = q.pregunta;
     if (q.imagen_path) {
-      const basename = q.imagen_path.split('\\').pop().split('/').pop();
+      const basename = q.imagen_path.split('\\').pop()!.split('/').pop();
       questionImage.src = `http://localhost:8000/api/images/${basename}`;
       questionImageContainer.classList.remove('hidden');
     } else {
       questionImageContainer.classList.add('hidden');
     }
 
-    // Render Options
+    // Options
     optionsContainer.innerHTML = '';
     ['a', 'b', 'c', 'd'].forEach(letter => {
       const optText = q[`alt_${letter}`];
@@ -455,36 +339,26 @@ import Layout from '../layouts/Layout.astro';
       }
     });
 
-    // Check if previously answered
-    const prevAnswer = userAnswers[currentQuestionIndex];
-    if (prevAnswer) {
+    // Restore previous answer if revisiting
+    const prev = userAnswers[currentQuestionIndex];
+    if (prev) {
       hasAnsweredCurrent = true;
-      btnNext.disabled = false;
-      btnNext.classList.remove('disabled');
-      
       const correct = q.respuesta.toLowerCase();
-      const allBtns = optionsContainer.children;
-      for (const b of allBtns) {
-        b.disabled = true;
-        const bLetter = b.textContent.charAt(0).toLowerCase();
-        
-        if (bLetter === correct) {
-          b.classList.add('correct');
-        } else if (bLetter === prevAnswer.selectedLetter && !prevAnswer.isCorrect) {
-          b.classList.add('wrong');
-        }
+      for (const b of optionsContainer.children as any) {
+        (b as HTMLButtonElement).disabled = true;
+        const bLetter = b.textContent!.charAt(0).toLowerCase();
+        if (bLetter === correct) b.classList.add('correct');
+        else if (bLetter === prev.selectedLetter && !prev.isCorrect) b.classList.add('wrong');
       }
-
-      if (prevAnswer.isCorrect) {
+      if (prev.isCorrect) {
         showFeedback(true, "¡Correcto!");
       } else {
-        const correctText = q[`alt_${correct}`];
-        showFeedback(false, `Incorrecto. La respuesta era: ${correctText}`);
+        showFeedback(false, `Incorrecto. Era: ${q[`alt_${correct}`]}`);
       }
     }
   }
 
-  function selectOption(selectedLetter, btnEl, allBtns) {
+  function selectOption(selectedLetter: string, btnEl: HTMLButtonElement, allBtns: HTMLCollection) {
     if (hasAnsweredCurrent) return;
     hasAnsweredCurrent = true;
 
@@ -492,40 +366,66 @@ import Layout from '../layouts/Layout.astro';
     const correct = q.respuesta.toLowerCase();
     const isSuccess = selectedLetter === correct;
 
-    // Save answer
     userAnswers[currentQuestionIndex] = { selectedLetter, isCorrect: isSuccess };
 
-    // Disabling and styling elements
-    for (const b of allBtns) {
-      b.disabled = true;
-      const bLetter = b.textContent.charAt(0).toLowerCase();
-      if (bLetter === correct) {
-        b.classList.add('correct');
-      } else if (b === btnEl && !isSuccess) {
-        b.classList.add('wrong');
-      }
+    for (const b of allBtns as any) {
+      (b as HTMLButtonElement).disabled = true;
+      const bLetter = b.textContent!.charAt(0).toLowerCase();
+      if (bLetter === correct) b.classList.add('correct');
+      else if (b === btnEl && !isSuccess) b.classList.add('wrong');
     }
 
     if (isSuccess) {
       score++;
       showFeedback(true, "¡Correcto!");
     } else {
-      const correctText = q[`alt_${correct}`];
-      showFeedback(false, `Incorrecto. La respuesta era: ${correctText}`);
+      showFeedback(false, `Incorrecto. Era: ${q[`alt_${correct}`] || '—'}`);
     }
-
-    btnNext.disabled = false;
-    btnNext.classList.remove('disabled');
+    
+    playTone(isSuccess ? 'correct' : 'wrong');
   }
 
-  function showFeedback(isSuccess, msg) {
+  function playTone(type: 'correct' | 'wrong') {
+    if (!audioCtx) return;
+    const ctx = audioCtx;
+    if (ctx.state === 'suspended') ctx.resume();
+    
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    
+    if (type === 'correct') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.1);
+      gain.gain.setValueAtTime(0, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.5, ctx.currentTime + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.4);
+    } else {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(300, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(150, ctx.currentTime + 0.3);
+      gain.gain.setValueAtTime(0, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.5, ctx.currentTime + 0.1);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.4);
+    }
+  }
+
+  function showFeedback(isSuccess: boolean, msg: string) {
     feedbackText.textContent = msg;
-    feedbackContainer.className = `feedback-alert ${isSuccess ? 'success' : 'error'}`;
+    feedbackContainer.className = `q-feedback ${isSuccess ? 'success' : 'error'}`;
+    // Scroll feedback into view above the fixed footer
+    setTimeout(() => feedbackContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
   }
 
   function loadNextQuestion() {
     currentQuestionIndex++;
-    if (currentQuestionIndex >= questions.length || currentQuestionIndex >= 40) {
+    if (currentQuestionIndex >= questions.length) {
       endQuiz();
     } else {
       renderQuestion();
@@ -540,11 +440,13 @@ import Layout from '../layouts/Layout.astro';
   }
 
   function endQuiz(timeUp = false) {
-    clearInterval(timerInterval);
+    if (timerInterval) clearInterval(timerInterval);
+    quizFooter.classList.add('hidden');
+    $('quiz-progress-top').classList.add('hidden');
     switchView(viewResult);
     
     scoreText.textContent = `${score}/40`;
-    const scoreCircle = document.querySelector('.score-circle');
+    const scoreCircle = document.querySelector('.score-circle')!;
     
     if (score >= 35) {
       resultTitle.textContent = "¡Aprobado!";
@@ -559,7 +461,7 @@ import Layout from '../layouts/Layout.astro';
     }
   }
 
-  function switchView(view) {
+  function switchView(view: HTMLElement) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active-view'));
     view.classList.add('active-view');
   }

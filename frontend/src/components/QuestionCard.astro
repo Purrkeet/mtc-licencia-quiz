@@ -1,0 +1,102 @@
+---
+// QuestionCard: Question text, image, options, and feedback
+---
+<div class="question-card glass">
+  <h3 id="question-text" class="q-title">Cargando pregunta...</h3>
+  
+  <div id="question-image-container" class="q-image hidden">
+    <img id="question-image" src="" alt="Imagen de pregunta" />
+  </div>
+  
+  <div id="options-container" class="q-options">
+    <!-- Options injected via JS -->
+  </div>
+
+  <div id="feedback-container" class="q-feedback hidden">
+    <p id="feedback-text"></p>
+  </div>
+</div>
+
+<style is:global>
+  .question-card {
+    overflow: visible; /* CRITICAL: never clip children */
+  }
+  .q-title {
+    font-size: 1.15rem;
+    line-height: 1.4;
+    margin: 0 0 0.5rem 0;
+  }
+  .q-image {
+    margin: 0.5rem 0;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    padding: 0.25rem;
+  }
+  .q-image img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+
+  /* Options */
+  .q-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding-bottom: 1rem; /* clearance above fixed footer */
+  }
+  .option-btn {
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    color: var(--text-main);
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .option-btn:hover:not(:disabled) {
+    background: rgba(255,255,255,0.1);
+    border-color: rgba(255,255,255,0.25);
+  }
+  .option-btn.correct {
+    border-color: var(--success) !important;
+    background: rgba(16, 185, 129, 0.2) !important;
+    color: #A7F3D0 !important;
+  }
+  .option-btn.wrong {
+    border-color: var(--danger) !important;
+    background: rgba(239, 68, 68, 0.2) !important;
+    color: #FECACA !important;
+  }
+  .option-btn:disabled {
+    cursor: default;
+  }
+
+  /* Feedback */
+  .q-feedback {
+    padding: 0.4rem 0.75rem;
+    border-radius: 8px;
+    margin-top: 0.3rem;
+    margin-bottom: 4rem; /* clearance above fixed footer */
+    animation: fadeIn 0.2s ease;
+  }
+  .q-feedback p {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .q-feedback.success {
+    background: var(--success-bg);
+    color: #065F46;
+    border-left: 4px solid var(--success);
+  }
+  .q-feedback.error {
+    background: var(--danger-bg);
+    color: #991B1B;
+    border-left: 4px solid var(--danger);
+  }
+</style>

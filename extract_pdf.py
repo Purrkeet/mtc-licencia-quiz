@@ -103,19 +103,32 @@ def extract_data(pdf_path, conn):
             questions_on_page.append(current_q)
             
         # 3. Associate Images with Questions
-        # If an image's y0 is > the y0 of question i, and < the y0 of question i+1, it belongs to i.
-        # But honestly, an image might just trigger after a question text. 
-        # A simple proximity check: image belongs to the question with the largest y0 that is <= image_y0.
+        # In this PDF, images appear ABOVE the question they belong to.
+        # So each image should be assigned to the NEXT question (first question with y0 > img_y0).
+        # IMPORTANT: Images that appear BEFORE the first question on a page are
+        # header/logo images (e.g. MTC logo) and should NOT be assigned to any question.
+        first_q_y0 = questions_on_page[0]['y0'] if questions_on_page else 9999
+        
         for img in page_images:
             img_y0 = img['y0']
-            # Find the question
+            
+            # Skip header images (above all questions)
+            if img_y0 < first_q_y0:
+                # On the first page, save the logo for the start screen
+                if page_num == 0:
+                    import shutil
+                    shutil.copy(img['path'], os.path.join('images', 'logo_mtc' + os.path.splitext(img['path'])[1]))
+                continue
+            
             assigned_q = None
             for q in questions_on_page:
-                if q['y0'] <= img_y0 + 20: # buffer
+                if q['y0'] > img_y0:
                     assigned_q = q
+                    break
+            # Fallback: if the image is below all questions, assign to the last one
+            if not assigned_q and questions_on_page:
+                assigned_q = questions_on_page[-1]
             if assigned_q:
-                # If there are multiple images, maybe comma separate or just overwrite (they usually have 1 at most per question)
-                # Looking at pdf_sample, Question 20 might have images. Some questions have up to 2 signs.
                 if assigned_q['imagen_path']:
                     assigned_q['imagen_path'] += "," + img['path']
                 else:
