@@ -17,6 +17,13 @@
   </div>
 </div>
 
+<!-- Image Zoom Modal -->
+<div id="image-modal" class="image-modal hidden">
+  <div id="modal-backdrop" class="modal-backdrop"></div>
+  <button id="btn-close-modal" class="btn-close-modal" aria-label="Cerrar">✕</button>
+  <img id="modal-img" src="" alt="Imagen ampliada" />
+</div>
+
 <style is:global>
   .question-card {
     overflow: visible;
@@ -40,6 +47,63 @@
     height: auto;
     display: block;
     margin: 0 auto;
+    cursor: zoom-in;
+    transition: transform 0.2s;
+  }
+  .q-image img:hover {
+    transform: scale(1.02);
+  }
+
+  /* Modal */
+  .image-modal {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    animation: fadeIn 0.2s ease;
+  }
+  .modal-backdrop {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .image-modal img {
+    position: relative;
+    z-index: 10000;
+    max-width: 100%;
+    max-height: 90vh;
+    border-radius: 8px;
+    box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+    transform: scale(1);
+    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .btn-close-modal {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    z-index: 10001;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .btn-close-modal:hover {
+    background: rgba(255,255,255,0.25);
+    transform: scale(1.1);
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.8); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
   }
 
   /* Options */

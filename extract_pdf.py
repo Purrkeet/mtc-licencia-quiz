@@ -2,6 +2,10 @@ import fitz  # PyMuPDF
 import sqlite3
 import os
 import re
+import json
+
+front_dir = os.path.join('frontend', 'public')
+os.makedirs(os.path.join(front_dir, 'images'), exist_ok=True)
 
 def create_db():
     if os.path.exists('questions.db'):
@@ -30,8 +34,6 @@ def extract_data(pdf_path, conn):
     doc = fitz.open(pdf_path)
     c = conn.cursor()
     
-    os.makedirs('images', exist_ok=True)
-    
     # We will process page by page.
     for page_num in range(len(doc)):
         page = doc[page_num]
@@ -45,15 +47,15 @@ def extract_data(pdf_path, conn):
                 base_image = doc.extract_image(xref)
                 image_bytes = base_image["image"]
                 image_ext = base_image["ext"]
-                # Save image to disk
+                # Save image to disk in frontend/public/images
                 img_filename = f"image_p{page_num}_{xref}.{image_ext}"
-                img_path = os.path.join('images', img_filename)
+                img_path = os.path.join(front_dir, 'images', img_filename)
                 with open(img_path, "wb") as f:
                     f.write(image_bytes)
                 
                 page_images.append({
                     'y0': rects[0].y0,
-                    'path': img_path
+                    'path': img_filename  # we only save the basename in DB/JSON
                 })
         
         page_images.sort(key=lambda x: x['y0'])
@@ -103,10 +105,6 @@ def extract_data(pdf_path, conn):
             questions_on_page.append(current_q)
             
         # 3. Associate Images with Questions
-        # In this PDF, images appear ABOVE the question they belong to.
-        # So each image should be assigned to the NEXT question (first question with y0 > img_y0).
-        # IMPORTANT: Images that appear BEFORE the first question on a page are
-        # header/logo images (e.g. MTC logo) and should NOT be assigned to any question.
         first_q_y0 = questions_on_page[0]['y0'] if questions_on_page else 9999
         
         for img in page_images:
@@ -117,7 +115,7 @@ def extract_data(pdf_path, conn):
                 # On the first page, save the logo for the start screen
                 if page_num == 0:
                     import shutil
-                    shutil.copy(img['path'], os.path.join('images', 'logo_mtc' + os.path.splitext(img['path'])[1]))
+                    shutil.copy(os.path.join(front_dir, 'images', img['path']), os.path.join(front_dir, 'images', 'logo_mtc.' + img['path'].split('.')[-1]))
                 continue
             
             assigned_q = None
@@ -145,6 +143,14 @@ def extract_data(pdf_path, conn):
             ))
             
     conn.commit()
+
+    # Generate JSON equivalent of the DB for full static frontend use
+    c.execute("SELECT * FROM questions")
+    rows = c.fetchall()
+    q_list = [dict(zip([column[0] for column in c.description], row)) for row in rows]
+    
+    with open(os.path.join(front_dir, 'questions.json'), 'w', encoding='utf-8') as f:
+        json.dump({"questions": q_list}, f, ensure_ascii=False, indent=2)
 
 def parse_block(text, q):
     lines = text.split('\n')
@@ -184,14 +190,6 @@ def clean_dict(q):
 if __name__ == "__main__":
     conn = create_db()
     pdf_file = "Balotario de preguntas para examen de clase A, categoría I..pdf"
-    print("Extracting data and images...")
+    print("Extracting data and images to frontend/public/...")
     extract_data(pdf_file, conn)
-    c = conn.cursor()
-    c.execute("SELECT COUNT(*) FROM questions")
-    print(f"Total extracted: {c.fetchone()[0]}")
-    c.execute("SELECT id, imagen_path FROM questions WHERE imagen_path IS NOT NULL")
-    rows = c.fetchall()
-    print(f"Questions with images: {len(rows)}")
-    for r in rows:
-        print(f" - Q{r[0]}: {r[1]}")
-    conn.close()
+    print("Done. Generated questions.json and images.")

@@ -11,7 +11,7 @@ import QuestionCard from '../components/QuestionCard.astro';
     <!-- Start Screen -->
     <div id="start-screen" class="view active-view">
       <header class="hero" style="text-align: center;">
-        <img src="http://localhost:8000/api/images/logo_mtc.jpeg" alt="MTC" class="mtc-logo" />
+        <img src="/images/logo_mtc.jpeg" alt="MTC" class="mtc-logo" />
         <h1 class="gradient-text">Examen MTC Clase A - I</h1>
         <p>Avanza y retrocede libremente en este simulador oficial de 40 preguntas.</p>
       </header>
@@ -236,6 +236,12 @@ import QuestionCard from '../components/QuestionCard.astro';
   const resultMessage     = $('result-message');
   const resultTitle       = $('result-title');
 
+  // Modal Refs
+  const imageModal     = $('image-modal');
+  const modalImg       = $('modal-img') as HTMLImageElement;
+  const modalBackdrop  = $('modal-backdrop');
+  const btnCloseModal  = $('btn-close-modal');
+
   // ── Events ──
   btnStart.addEventListener('click', startQuiz);
   btnNext.addEventListener('click', loadNextQuestion);
@@ -244,18 +250,30 @@ import QuestionCard from '../components/QuestionCard.astro';
   btnZoomIn.addEventListener('click', () => adjustZoom(0.1));
   btnZoomOut.addEventListener('click', () => adjustZoom(-0.1));
 
+  // Modal Events
+  questionImage.addEventListener('click', () => {
+    modalImg.src = questionImage.src;
+    imageModal.classList.remove('hidden');
+  });
+  const closeModal = () => imageModal.classList.add('hidden');
+  modalBackdrop.addEventListener('click', closeModal);
+  btnCloseModal.addEventListener('click', closeModal);
+
   function adjustZoom(delta: number) {
     fontScale = Math.min(1.6, Math.max(0.8, fontScale + delta));
     const card = document.querySelector('.question-card') as HTMLElement;
     if (card) card.style.setProperty('--quiz-zoom', String(fontScale));
     
-    // Dynamically scale the transparent scroll spacer at the bottom
+    updateSpacerHeight();
+  }
+
+  function updateSpacerHeight() {
     const spacer = document.getElementById('scroll-spacer');
-    if (spacer) {
-      // If feedback is visible, we need more clearance
-      const feedbackVisible = !document.getElementById('feedback-container')?.classList.contains('hidden');
-      const baseHeight = feedbackVisible ? 180 : 120;
-      spacer.style.height = `${baseHeight * fontScale}px`;
+    if (spacer && quizFooter) {
+      // The spacer only needs to be the exact height of the footer
+      // PLUS a comfortable visual margin that scales with zoom (e.g. 24px * zoom).
+      const fHeight = quizFooter.offsetHeight || 60;
+      spacer.style.height = `${fHeight + (24 * fontScale)}px`;
     }
   }
 
@@ -265,9 +283,13 @@ import QuestionCard from '../components/QuestionCard.astro';
     btnStart.disabled = true;
     
     try {
-      const res = await fetch('http://localhost:8000/api/questions');
+      // Fetch the static JSON file
+      const res = await fetch('/questions.json');
       const data = await res.json();
-      questions = data.questions || [];
+      const allQuestions = data.questions || [];
+      
+      // Select 40 random questions client-side
+      questions = allQuestions.sort(() => 0.5 - Math.random()).slice(0, 40);
       userAnswers = new Array(questions.length).fill(null);
       
       // Init Audio Context (needs user gesture)
@@ -283,6 +305,9 @@ import QuestionCard from '../components/QuestionCard.astro';
       score = 0;
       startTimer();
       renderQuestion();
+      
+      // Initialize spacer height based on the newly visible footer
+      setTimeout(updateSpacerHeight, 50);
       
     } catch (e: any) {
       alert("Error conectando al servidor: " + e.message);
@@ -331,10 +356,8 @@ import QuestionCard from '../components/QuestionCard.astro';
     }
 
     feedbackContainer.classList.add('hidden');
-    
-    // Reset spacer height when feedback hides
-    const spacer = document.getElementById('scroll-spacer');
-    if (spacer) spacer.style.height = `${120 * fontScale}px`;
+    // Ensure spacer is accurate
+    updateSpacerHeight();
     
     // Progress
     questionCounter.textContent = `${currentQuestionIndex + 1}/40`;
@@ -345,7 +368,7 @@ import QuestionCard from '../components/QuestionCard.astro';
     questionText.textContent = q.pregunta;
     if (q.imagen_path) {
       const basename = q.imagen_path.split('\\').pop()!.split('/').pop();
-      questionImage.src = `http://localhost:8000/api/images/${basename}`;
+      questionImage.src = `/images/${basename}`;
       questionImageContainer.classList.remove('hidden');
     } else {
       questionImageContainer.classList.add('hidden');
@@ -445,14 +468,11 @@ import QuestionCard from '../components/QuestionCard.astro';
     feedbackText.textContent = msg;
     feedbackContainer.className = `q-feedback ${isSuccess ? 'success' : 'error'}`;
     
-    // Increase spacer height to accommodate the new feedback block
-    const spacer = document.getElementById('scroll-spacer');
-    if (spacer) spacer.style.height = `${180 * fontScale}px`;
-
-    // Smooth scroll down slightly so the feedback clears the footer
+    // Wait a tiny bit for the browser to render the feedback text, then scroll down
     setTimeout(() => {
-      window.scrollBy({ top: 100 * fontScale, behavior: 'smooth' });
-    }, 100);
+      const addedHeight = feedbackContainer.offsetHeight + 16;
+      window.scrollBy({ top: addedHeight, behavior: 'smooth' });
+    }, 50);
   }
 
   function loadNextQuestion() {
