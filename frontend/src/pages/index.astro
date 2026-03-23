@@ -34,6 +34,7 @@ import QuestionCard from '../components/QuestionCard.astro';
     <div id="quiz-screen" class="view">
       <QuizHeader />
       <QuestionCard />
+      <div id="scroll-spacer" style="height: 120px; transition: height 0.2s ease;"></div>
     </div>
 
     <!-- Footer lives OUTSIDE quiz-screen so it's never hidden by .view toggling -->
@@ -83,7 +84,7 @@ import QuestionCard from '../components/QuestionCard.astro';
     width: 100%;
     max-width: 600px;
     padding: 0.5rem;
-    padding-bottom: 5.5rem; /* space for fixed footer */
+    /* Extra padding not needed here, handled by #scroll-spacer */
     box-sizing: border-box;
   }
 
@@ -200,6 +201,7 @@ import QuestionCard from '../components/QuestionCard.astro';
   let timeLeft = 40 * 60;
   let timerInterval: number | null = null;
   let hasAnsweredCurrent = false;
+  let fontScale = 1.0; // zoom level
 
   // ── DOM refs ──
   const $ = (id: string) => document.getElementById(id)!;
@@ -215,6 +217,8 @@ import QuestionCard from '../components/QuestionCard.astro';
   const iconNext     = $('icon-next');
   const iconFinish   = $('icon-finish');
   const btnRestart   = $('btn-restart') as HTMLButtonElement;
+  const btnZoomIn    = $('btn-zoom-in')  as HTMLButtonElement;
+  const btnZoomOut   = $('btn-zoom-out') as HTMLButtonElement;
 
   const timeDisplay       = $('time-display');
   const questionCounter   = $('question-counter');
@@ -237,6 +241,23 @@ import QuestionCard from '../components/QuestionCard.astro';
   btnNext.addEventListener('click', loadNextQuestion);
   btnPrev.addEventListener('click', loadPrevQuestion);
   btnRestart.addEventListener('click', () => location.reload());
+  btnZoomIn.addEventListener('click', () => adjustZoom(0.1));
+  btnZoomOut.addEventListener('click', () => adjustZoom(-0.1));
+
+  function adjustZoom(delta: number) {
+    fontScale = Math.min(1.6, Math.max(0.8, fontScale + delta));
+    const card = document.querySelector('.question-card') as HTMLElement;
+    if (card) card.style.setProperty('--quiz-zoom', String(fontScale));
+    
+    // Dynamically scale the transparent scroll spacer at the bottom
+    const spacer = document.getElementById('scroll-spacer');
+    if (spacer) {
+      // If feedback is visible, we need more clearance
+      const feedbackVisible = !document.getElementById('feedback-container')?.classList.contains('hidden');
+      const baseHeight = feedbackVisible ? 180 : 120;
+      spacer.style.height = `${baseHeight * fontScale}px`;
+    }
+  }
 
   // ── Quiz Logic ──
   async function startQuiz() {
@@ -310,6 +331,10 @@ import QuestionCard from '../components/QuestionCard.astro';
     }
 
     feedbackContainer.classList.add('hidden');
+    
+    // Reset spacer height when feedback hides
+    const spacer = document.getElementById('scroll-spacer');
+    if (spacer) spacer.style.height = `${120 * fontScale}px`;
     
     // Progress
     questionCounter.textContent = `${currentQuestionIndex + 1}/40`;
@@ -419,8 +444,15 @@ import QuestionCard from '../components/QuestionCard.astro';
   function showFeedback(isSuccess: boolean, msg: string) {
     feedbackText.textContent = msg;
     feedbackContainer.className = `q-feedback ${isSuccess ? 'success' : 'error'}`;
-    // Scroll feedback into view above the fixed footer
-    setTimeout(() => feedbackContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+    
+    // Increase spacer height to accommodate the new feedback block
+    const spacer = document.getElementById('scroll-spacer');
+    if (spacer) spacer.style.height = `${180 * fontScale}px`;
+
+    // Smooth scroll down slightly so the feedback clears the footer
+    setTimeout(() => {
+      window.scrollBy({ top: 100 * fontScale, behavior: 'smooth' });
+    }, 100);
   }
 
   function loadNextQuestion() {

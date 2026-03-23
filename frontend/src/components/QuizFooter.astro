@@ -5,6 +5,14 @@
   <button id="btn-prev" class="footer-btn" style="visibility: hidden;" aria-label="Anterior">
     <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
   </button>
+  <div class="zoom-controls">
+    <button id="btn-zoom-out" class="footer-btn sm" aria-label="Reducir texto">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+    </button>
+    <button id="btn-zoom-in" class="footer-btn sm" aria-label="Aumentar texto">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+    </button>
+  </div>
   <button id="btn-next" class="footer-btn" aria-label="Siguiente">
     <svg id="icon-next" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
     <svg id="icon-finish" class="hidden" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
@@ -46,6 +54,19 @@
   }
   .footer-btn:active {
     transform: scale(0.97);
+  }
+  .footer-btn.sm {
+    width: 44px;
+    height: 40px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.12);
+  }
+  .footer-btn.sm:hover {
+    background: rgba(255,255,255,0.22);
+  }
+  .zoom-controls {
+    display: flex;
+    gap: 0.4rem;
   }
   .footer-btn.finish-mode {
     background: var(--success) !important;
