@@ -110,12 +110,10 @@ def extract_data(pdf_path, conn):
         for img in page_images:
             img_y0 = img['y0']
             
-            # Skip header images (above all questions)
-            if img_y0 < first_q_y0:
-                # On the first page, save the logo for the start screen
-                if page_num == 0:
-                    import shutil
-                    shutil.copy(os.path.join(front_dir, 'images', img['path']), os.path.join(front_dir, 'images', 'logo_mtc.' + img['path'].split('.')[-1]))
+            # Skip header images ONLY on the first page (MTC logo)
+            if page_num == 0 and img_y0 < first_q_y0:
+                import shutil
+                shutil.copy(os.path.join(front_dir, 'images', img['path']), os.path.join(front_dir, 'images', 'logo_mtc.' + img['path'].split('.')[-1]))
                 continue
             
             assigned_q = None
@@ -167,7 +165,13 @@ def parse_block(text, q):
             q['tema'] += line + " "
         elif line.startswith("a)"): q['alt_a'] = line
         elif line.startswith("b)"): q['alt_b'] = line
-        elif line.startswith("c)"): q['alt_c'] = line
+        elif line.startswith("c)"):
+            if " d) " in line:
+                parts = line.split(" d) ")
+                q['alt_c'] = parts[0].strip()
+                q['alt_d'] = "d) " + parts[1].strip()
+            else:
+                q['alt_c'] = line
         elif line.startswith("d)"): q['alt_d'] = line
         elif line in ['a', 'b', 'c', 'd'] and len(line) == 1: q['respuesta'] = line
         else:

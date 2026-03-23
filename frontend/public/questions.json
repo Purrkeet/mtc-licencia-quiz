@@ -115,7 +115,7 @@
       "alt_c": "c) Prohíbe la carga y descarga.",
       "alt_d": "d) Prohíbe la circulación de vehículos motorizados",
       "respuesta": "b",
-      "imagen_path": null
+      "imagen_path": "image_p1_20.jpeg"
     },
     {
       "id": 10,
@@ -232,7 +232,7 @@
       "alt_c": "c) Prohíbe el uso de la bocina.",
       "alt_d": "d) Prohíbe hacer ruido.",
       "respuesta": "c",
-      "imagen_path": null
+      "imagen_path": "image_p2_23.jpeg"
     },
     {
       "id": 19,
@@ -869,7 +869,7 @@
       "alt_c": "c) Señal de proximidad de un reductor de velocidad tipo resalto.",
       "alt_d": "d) Ninguna de las alternativas es correcta.",
       "respuesta": "c",
-      "imagen_path": null
+      "imagen_path": "image_p6_37.jpeg"
     },
     {
       "id": 68,
@@ -1285,7 +1285,7 @@
       "alt_c": "c) No puede hacerlo.",
       "alt_d": "d) Puede hacerlo por la izquierda.",
       "respuesta": "c",
-      "imagen_path": null
+      "imagen_path": "image_p9_45.jpeg"
     },
     {
       "id": 100,
@@ -1389,7 +1389,7 @@
       "alt_c": "c) Que si desea puede girar a la izquierda.",
       "alt_d": "d) Ninguna de las alternativas es correcta.",
       "respuesta": "b",
-      "imagen_path": null
+      "imagen_path": "image_p10_55.jpeg"
     },
     {
       "id": 108,
@@ -1438,8 +1438,8 @@
       "pregunta": "La siguiente señal (R-48), significa:",
       "alt_a": "a) Los peatones deben circular por la derecha y los camiones por la izquierda",
       "alt_b": "b) Los peatones deben tener cuidado con los camiones.",
-      "alt_c": "c) Zona de carga y descarga. d) Ninguna de las alternativas es correcta.",
-      "alt_d": "",
+      "alt_c": "c) Zona de carga y descarga.",
+      "alt_d": "d) Ninguna de las alternativas es correcta.",
       "respuesta": "c",
       "imagen_path": "image_p10_59.jpeg"
     },
@@ -1493,7 +1493,7 @@
       "alt_c": "c) Hay una curva y contra- curva pronunciada a la derecha.",
       "alt_d": "d) Hay una curva y contra- curva pronunciada a la izquierda.",
       "respuesta": "c",
-      "imagen_path": null
+      "imagen_path": "image_p11_65.jpeg"
     },
     {
       "id": 116,
@@ -1597,7 +1597,7 @@
       "alt_c": "c) Ubicación de un cruce escolar.",
       "alt_d": "d) Ninguna de las alternativas es correcta.",
       "respuesta": "b",
-      "imagen_path": null
+      "imagen_path": "image_p12_75.jpeg"
     },
     {
       "id": 124,
@@ -1701,7 +1701,7 @@
       "alt_c": "c) Animales en la vía.",
       "alt_d": "d) Ninguna de las alternativas es correcta.",
       "respuesta": "c",
-      "imagen_path": null
+      "imagen_path": "image_p13_85.jpeg"
     },
     {
       "id": 132,
@@ -1805,7 +1805,7 @@
       "alt_c": "c) Que se acerca a una zona de arenamiento en la vía.",
       "alt_d": "d) Ninguna de las alternativas es correcta.",
       "respuesta": "c",
-      "imagen_path": null
+      "imagen_path": "image_p14_95.jpeg"
     },
     {
       "id": 140,
@@ -1909,7 +1909,7 @@
       "alt_c": "c) Cercanía a un grifo.",
       "alt_d": "d) Cercanía a una llantería.",
       "respuesta": "d",
-      "imagen_path": null
+      "imagen_path": "image_p15_105.jpeg"
     },
     {
       "id": 148,
@@ -2351,7 +2351,7 @@
       "alt_c": "c) La proximidad a un camino sinuoso.",
       "alt_d": "d) La proximidad de una intersección rotatoria (óvalo o rotonda).",
       "respuesta": "d",
-      "imagen_path": null
+      "imagen_path": "image_p18_114.jpeg"
     },
     {
       "id": 182,
@@ -2598,7 +2598,7 @@
       "alt_c": "c) La zona de no adelantar inicia con las líneas amarillas continuas.",
       "alt_d": "d) El conductor del camión puede estacionarse antes de empezar las líneas continuas",
       "respuesta": "c",
-      "imagen_path": null
+      "imagen_path": "image_p20_123.jpeg"
     }
   ]
 }

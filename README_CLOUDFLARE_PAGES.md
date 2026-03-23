@@ -47,3 +47,25 @@ Una vez que el proyecto termine de compilarse exitosamente:
 6. Acepta y espera un par de minutos a que se genere el certificado SSL gratuito.
 
 ¡Listo! Tu simulador estará en vivo de manera permanente, soportará millones de visitas al mes sin caídas y **costará $0**. No necesitas preocuparte de VPS, `.env`, ni NGINX.
+
+---
+
+## ⚡ Método Avanzado: Despliegue Manual con Wrangler CLI
+
+Si no deseas depender de GitHub para cada pequeño cambio o simplemente prefieres subir los cambios rápidamente desde tu terminal local, puedes usar `wrangler` (la herramienta oficial de Cloudflare).
+
+1. Abre la terminal en la carpeta `frontend/`.
+2. Ejecuta una sola vez el comando de inicio de sesión:
+   ```bash
+   bunx wrangler login
+   ```
+   *(Esto abrirá tu navegador para que inicies sesión en tu cuenta de Cloudflare y des los permisos).*
+3. A partir de ahora, **cada vez que hagas un cambio en el código** y quieras publicarlo, solo debes ejecutar:
+   ```bash
+   bun run deploy
+   ```
+
+Este comando (que ya pre-configuré en tu `package.json`) va a:
+- Compilar automáticamente la última versión optimizada del sitio en la carpeta `dist/`.
+- Subir esa carpeta `dist/` a tu panel de Cloudflare bajo el proyecto `simulador-mtc`.
+- Devolverte instantáneamente la URL en tu propia terminal confirmando el éxito.
